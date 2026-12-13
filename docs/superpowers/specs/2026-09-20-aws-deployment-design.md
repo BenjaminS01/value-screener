@@ -33,7 +33,7 @@ decisions instead of a plan sketch.
   document does not resolve once and for all — it recurs, and each time it does, the choice made and why
   is recorded in the Decision Log rather than silently picked.
 - **Region**: `eu-central-1` (Frankfurt) — chosen because the user's own daily use is from Europe (the
-  frequent load), an occasional Southeast-Asia showcase demo is the rare/one-off case, and it fits the
+  frequent load), an occasional showcase demo from elsewhere is the rare/one-off case, and it fits the
   project's existing EU/GDPR-conscious framing (Impressum, Art. 20 MAR). CloudFront's edge network keeps
   the frontend fast globally regardless of backend region.
 

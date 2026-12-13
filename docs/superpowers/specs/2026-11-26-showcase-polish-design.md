@@ -5,8 +5,8 @@ and project description for showcase visitors", `2026-11-03-app-scope-v2-design.
 
 ## Intent and why
 
-The app should work better as a showcase for recruiters and be nicer to use for the owner's own stock analysis.
-Recruiters read the GitHub README and, without an account, only see the login page. **Small scope:** the app stays
+The app should work better as a showcase for visitors and be nicer to use for the owner's own stock analysis.
+Visitors read the GitHub README and, without an account, only see the login page. **Small scope:** the app stays
 as it is, only clearer, nicer and in English. No new features.
 
 ## Goals
@@ -21,7 +21,7 @@ as it is, only clearer, nicer and in English. No new features.
 3. **Short project overview** as one shared component, shown on the login page (for visitors without an account)
    and on the start page after login (replaces "Unsere Anwendung"): one sentence on what the app does, three tiles
    (Portfolio, Research, Tech), link to the GitHub repo.
-4. **README updated in place**, in English: top part for recruiters (what it does, why, features, architecture,
+4. **README updated in place**, in English: top part for showcase visitors (what it does, why, features, architecture,
    security and cost approach, learning notes in `docs/learning/`), clearly split into **Built** and **Roadmap**
    (quarterly reports, AI chat and report evaluation are planned, not built). Illustrations: Mermaid diagrams
    (GitHub renders them) and 2–3 screenshots taken by the user after the new design. The developer part stays in

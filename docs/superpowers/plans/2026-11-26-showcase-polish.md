@@ -3,7 +3,7 @@
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** English UI, a light global stylesheet with visible status badges, a short project overview on login and
-start page, and an English README for recruiters.
+start page, and an English README for showcase visitors.
 
 **Architecture:** Texts are replaced in place (no i18n framework). One `frontend/src/styles.css` imported in
 `main.tsx`, components only get `className`s. A new `ProjectOverview` component is shared by `LoginPage` and

@@ -16,7 +16,7 @@ Spec `docs/superpowers/specs/2026-11-26-showcase-polish-design.md`, plan
   "Rejected", "Not researched"). Compact list below 800 px.
 - **Project overview** (`ProjectOverview`) on the login page and the start page; portfolio wording "The operator's
   personal portfolio, shown as an example and not as investment advice." Unused `LandingPage` removed.
-- **README** rewritten in English for recruiters: features, research flow and architecture as Mermaid, security in
+- **README** rewritten in English for showcase visitors: features, research flow and architecture as Mermaid, security in
   general terms only, built vs. roadmap, six screenshots in `docs/images/`, developer section shortened. The local
   research skill is described as an interim way to create sample data until the in-app deep analysis exists.
 - Final review: two Important findings fixed (German "Kauf:", list overflow at 641-720 px). Tests: backend green,
@@ -28,7 +28,7 @@ Spec `docs/superpowers/specs/2026-11-26-showcase-polish-design.md`, plan
 
 **Deutsche Kurzfassung:** Die App ist jetzt komplett englisch (Rechtstexte bleiben deutsch), hat ein ruhiges Design
 mit Karten und farbigen Badges und zeigt auf Login- und Startseite eine kurze Projektübersicht. Die README ist für
-Recruiter neu geschrieben, mit Diagrammen und Screenshots. Nach dem Merge deployt ein `v3.3.0`-Tag.
+Besucher des Vorzeigeprojekts neu geschrieben, mit Diagrammen und Screenshots. Nach dem Merge deployt ein `v3.3.0`-Tag.
 
 ## Task 11: lighter research list, live (2026-11-26, PR #11, tag `v3.2.0`)
 
