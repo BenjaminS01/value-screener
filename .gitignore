@@ -5,6 +5,8 @@
 .claude/worktrees/
 .idea/
 .env
+.env.*
+!.env.example
 logs/
 /.claude/settings.local.json
 

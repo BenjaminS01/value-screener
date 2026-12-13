@@ -32,7 +32,16 @@ Visitors must log in to see the showcase, which is probably too much effort for 
   C (signed links without storage: no per-link revoke, no last use).
 - Size: small project, own branch, about 4-5 tasks (backend, frontend, privacy text).
 
-## Privacy policy (next step)
+## Privacy policy
+
+Status 2026-12-13: done in code. The generator (Dr. Schwenke) was not usable (free version has gaps, licence only
+for business customers), so Claude wrote the text from the fact sheet; it is in `DatenschutzPage.tsx`. The user may
+still change the contact e-mail. User decision: the page also has an English translation (toggle, German is
+binding); every text change must be made in both versions. The Impressum stays German. Impressum filled in too. Operator name, address and e-mail are **not in the repository** (user decision):
+`frontend/src/pages/operator.ts` reads `VITE_OPERATOR_*`, locally from `frontend/.env.local` (gitignored, template
+`.env.example`), in `deploy.yml` from the GitHub secrets `OPERATOR_NAME`, `OPERATOR_STREET`, `OPERATOR_CITY`,
+`OPERATOR_EMAIL`. A production build fails if one is missing; tests use dummy values (`vite.config.ts`). Open: paragraph on access links once they exist; a release
+tag for the legal pages. Next: access links (approach A).
 
 - Needed anyway: the app is live and already processes IPs (CloudFront, API Gateway, Lambda logs), the session
   cookie, usernames and the login audit log. `frontend/src/pages/DatenschutzPage.tsx` is still a draft placeholder;

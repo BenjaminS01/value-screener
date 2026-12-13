@@ -35,7 +35,8 @@ export function ProjectOverview() {
       <p>
         <a href={REPO_URL} target="_blank" rel="noopener noreferrer">
           Source code on GitHub
-        </a>
+        </a>{' '}
+        <span className="muted">(external site, opens in a new tab)</span>
       </p>
     </div>
   )

@@ -96,7 +96,7 @@ describe('App', () => {
     fireEvent.click(screen.getAllByRole('button', { name: 'Legal notice (Impressum)' })[0])
     expect(screen.getByRole('heading', { name: 'Impressum' })).toBeInTheDocument()
     fireEvent.click(screen.getAllByRole('button', { name: 'Privacy (Datenschutz)' })[0])
-    expect(screen.getByRole('heading', { name: 'Datenschutz' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Datenschutzerklärung' })).toBeInTheDocument()
   })
 
   it('a 401 from any later call returns to login with the session note', async () => {

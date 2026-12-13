@@ -110,6 +110,12 @@ jobs:
 
       - name: Build frontend
         working-directory: frontend
+        # Operator contact for Impressum and privacy policy (not in the repository); the build fails if one is missing.
+        env:
+          VITE_OPERATOR_NAME: ${{ secrets.OPERATOR_NAME }}
+          VITE_OPERATOR_STREET: ${{ secrets.OPERATOR_STREET }}
+          VITE_OPERATOR_CITY: ${{ secrets.OPERATOR_CITY }}
+          VITE_OPERATOR_EMAIL: ${{ secrets.OPERATOR_EMAIL }}
         run: |
           npm ci
           npm run build
