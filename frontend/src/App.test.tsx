@@ -176,6 +176,30 @@ describe('App', () => {
       expect(screen.getByText('This access link is no longer valid.')).toBeInTheDocument()
     })
 
+    it('a redeem failing with 500 shows the generic note', async () => {
+      window.history.replaceState(null, '', '/?access=abc')
+      stubFetch({
+        'POST /api/auth/access-link': () => res(500, { error: 'boom' }),
+        'GET /api/auth/me': () => res(401, { error: 'Authentication required' }),
+      })
+      render(<App />)
+      expect(await screen.findByRole('heading', { name: 'Log in' })).toBeInTheDocument()
+      expect(screen.getByText('Could not open the access link. Please open the link again.')).toBeInTheDocument()
+    })
+
+    it('a 401 on a later call as guest shows the open-your-link note', async () => {
+      stubFetch({
+        'GET /api/auth/me': () => res(200, GUEST),
+        'GET /api/some-page-call': () => res(401, { error: 'Authentication required' }),
+      })
+      render(<App />)
+      fireEvent.click(await screen.findByRole('button', { name: 'Portfolio' }))
+      expect(await screen.findByRole('heading', { name: 'Log in' })).toBeInTheDocument()
+      expect(
+        screen.getByText('Session expired, please open your access link again.'),
+      ).toBeInTheDocument()
+    })
+
     it('429 on redeem shows the too-many-attempts text', async () => {
       window.history.replaceState(null, '', '/?access=abc')
       stubFetch({

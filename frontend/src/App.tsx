@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { ApiError, setUnauthorizedHandler } from './api/apiClient'
 import { AuthUser, fetchCurrentUser, logout, redeemAccessLink } from './api/authApi'
 import { Footer } from './components/Footer'
@@ -13,6 +13,8 @@ import { ResearchOverviewPage } from './pages/ResearchOverviewPage'
 import { StartPage } from './pages/StartPage'
 
 const SESSION_EXPIRED_NOTE = 'Session expired, please log in again'
+const GUEST_SESSION_EXPIRED_NOTE = 'Session expired, please open your access link again.'
+const LINK_FAILED_NOTE = 'Could not open the access link. Please open the link again.'
 const INVALID_LINK_NOTE = 'This access link is no longer valid.'
 
 // Takes the access code out of the address bar (before any request, so a reload or a second
@@ -51,6 +53,7 @@ function startSession(): Promise<StartResult> {
           let notice: string | undefined
           if (e instanceof ApiError && e.status === 429) notice = loginErrorMessage(e)
           else if (e instanceof ApiError && e.status === 401) notice = INVALID_LINK_NOTE
+          else notice = LINK_FAILED_NOTE
           return { user: await fetchCurrentUser(), notice }
         },
       )
@@ -68,13 +71,15 @@ function App() {
   const [loading, setLoading] = useState(true)
   const [view, setView] = useState<View>({ name: 'home' })
   const [notice, setNotice] = useState<string | undefined>(undefined)
+  const userRef = useRef<AuthUser | null>(null)
+  userRef.current = user
 
   useEffect(() => {
     // A 401 from any later API call means the session is gone: back to login.
     setUnauthorizedHandler(() => {
       setUser(null)
       setView({ name: 'home' })
-      setNotice(SESSION_EXPIRED_NOTE)
+      setNotice(userRef.current?.guest ? GUEST_SESSION_EXPIRED_NOTE : SESSION_EXPIRED_NOTE)
     })
     let cancelled = false
     startSession()

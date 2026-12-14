@@ -50,7 +50,7 @@ class AccessLinkServiceTest extends DynamoTestSupport {
         assertThatThrownBy(() -> service.create(null, 5)).isInstanceOf(IllegalArgumentException.class);
         assertThatThrownBy(() -> service.create("x".repeat(61), 5)).isInstanceOf(IllegalArgumentException.class);
         assertThatThrownBy(() -> service.create("a\nb", 5)).isInstanceOf(IllegalArgumentException.class);
-        assertThatThrownBy(() -> service.create("a b", 5)).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> service.create("a\u2028b", 5)).isInstanceOf(IllegalArgumentException.class);
     }
 
     @Test

@@ -117,7 +117,8 @@ class AccessLinkAuthControllerTest {
     @Test
     void blankCodeIs400() throws Exception {
         redeem(new MockHttpSession(), "10.20.0.3", "")
-                .andExpect(status().isBadRequest());
+                .andExpect(status().isBadRequest())
+                .andExpect(content().json("{\"error\":\"Invalid request\"}", true));
         verify(service, never()).redeem(any());
     }
 
