@@ -19,6 +19,10 @@ vi.mock('./pages/ResearchOverviewPage', () => ({
   ResearchOverviewPage: () => <h1>Research-Seite</h1>,
 }))
 
+vi.mock('./pages/AccessLinksPage', () => ({
+  AccessLinksPage: () => <h1>Access-links-Seite</h1>,
+}))
+
 const USER = { username: 'ben', role: 'ADMIN' }
 
 function res(status: number, body?: unknown) {
@@ -61,6 +65,25 @@ describe('App', () => {
     expect(screen.getByRole('button', { name: 'Portfolio' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Research' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Log out' })).toBeInTheDocument()
+  })
+
+  it('shows the "Access links" nav button for ADMIN and opens the page', async () => {
+    stubFetch({ 'GET /api/auth/me': () => res(200, USER) })
+    render(<App />)
+    fireEvent.click(await screen.findByRole('button', { name: 'Access links' }))
+    expect(await screen.findByRole('heading', { name: 'Access-links-Seite' })).toBeInTheDocument()
+  })
+
+  it('hides the "Access links" nav button for USER and guest', async () => {
+    stubFetch({ 'GET /api/auth/me': () => res(200, { username: 'u', role: 'USER', guest: false }) })
+    const { unmount } = render(<App />)
+    await screen.findByRole('button', { name: 'Portfolio' })
+    expect(screen.queryByRole('button', { name: 'Access links' })).not.toBeInTheDocument()
+    unmount()
+    stubFetch({ 'GET /api/auth/me': () => res(200, { username: 'Guest', role: 'USER', guest: true }) })
+    render(<App />)
+    await screen.findByRole('button', { name: 'Portfolio' })
+    expect(screen.queryByRole('button', { name: 'Access links' })).not.toBeInTheDocument()
   })
 
   it('logout returns to the login page', async () => {

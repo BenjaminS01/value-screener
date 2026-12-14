@@ -3,6 +3,7 @@ export type View =
   | { name: 'portfolio' }
   | { name: 'research' }
   | { name: 'researchDetail'; isin: string }
+  | { name: 'accessLinks' }
   | { name: 'impressum' }
   | { name: 'datenschutz' }
 

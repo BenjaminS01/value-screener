@@ -6,6 +6,7 @@ import { View } from './navigation'
 import { DatenschutzPage } from './pages/DatenschutzPage'
 import { ImpressumPage } from './pages/ImpressumPage'
 import { LoginPage, loginErrorMessage } from './pages/LoginPage'
+import { AccessLinksPage } from './pages/AccessLinksPage'
 import { PortfolioPage } from './pages/PortfolioPage'
 import { ResearchDetailPage } from './pages/ResearchDetailPage'
 import { ResearchOverviewPage } from './pages/ResearchOverviewPage'
@@ -133,6 +134,8 @@ function App() {
     content = <PortfolioPage user={user} navigate={setView} />
   } else if (view.name === 'research') {
     content = <ResearchOverviewPage user={user} navigate={setView} />
+  } else if (view.name === 'accessLinks' && user.role === 'ADMIN') {
+    content = <AccessLinksPage />
   } else if (view.name === 'researchDetail') {
     content = <ResearchDetailPage user={user} isin={view.isin} navigate={setView} />
   } else {
@@ -162,6 +165,15 @@ function App() {
               >
                 Research
               </button>
+              {user.role === 'ADMIN' && (
+                <button
+                  className="btn-link"
+                  aria-current={view.name === 'accessLinks' ? 'page' : undefined}
+                  onClick={() => setView({ name: 'accessLinks' })}
+                >
+                  Access links
+                </button>
+              )}
             </nav>
             <span className="user-chip">
               {user.guest ? 'Guest' : `${user.username} (${user.role})`}
