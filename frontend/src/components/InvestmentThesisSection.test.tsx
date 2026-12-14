@@ -3,8 +3,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { InvestmentThesisSection } from './InvestmentThesisSection'
 import type { AuthUser } from '../api/authApi'
 
-const admin: AuthUser = { username: 'ben', role: 'ADMIN' }
-const guest: AuthUser = { username: 'guest', role: 'USER' }
+const admin: AuthUser = { username: 'ben', role: 'ADMIN', guest: false }
+const guest: AuthUser = { username: 'guest', role: 'USER', guest: false }
 const ISIN = 'US0378331005'
 
 function thesis(over: Record<string, unknown> = {}) {

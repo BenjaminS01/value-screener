@@ -3,8 +3,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { PortfolioPage } from './PortfolioPage'
 import type { AuthUser } from '../api/authApi'
 
-const admin: AuthUser = { username: 'ben', role: 'ADMIN' }
-const user: AuthUser = { username: 'guest', role: 'USER' }
+const admin: AuthUser = { username: 'ben', role: 'ADMIN', guest: false }
+const user: AuthUser = { username: 'guest', role: 'USER', guest: false }
 
 const userRows = [
   { ticker: 'AAPL', isin: 'US0378331005', companyName: 'Apple Inc.', group: { key: 'tech', name: 'Technologie' }, quantity: 5 },

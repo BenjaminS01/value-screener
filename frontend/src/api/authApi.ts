@@ -5,6 +5,7 @@ export type Role = 'ADMIN' | 'USER'
 export interface AuthUser {
   username: string
   role: Role
+  guest: boolean
 }
 
 export async function fetchCurrentUser(): Promise<AuthUser | null> {
@@ -20,6 +21,14 @@ export function login(username: string, password: string): Promise<AuthUser> {
   return apiFetch<AuthUser>('/api/auth/login', {
     method: 'POST',
     body: { username, password },
+    handleUnauthorized: false,
+  })
+}
+
+export function redeemAccessLink(code: string): Promise<AuthUser> {
+  return apiFetch<AuthUser>('/api/auth/access-link', {
+    method: 'POST',
+    body: { code },
     handleUnauthorized: false,
   })
 }

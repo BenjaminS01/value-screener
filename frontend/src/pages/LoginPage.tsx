@@ -10,7 +10,7 @@ interface LoginPageProps {
   notice?: string
 }
 
-function loginErrorMessage(e: unknown): string {
+export function loginErrorMessage(e: unknown): string {
   if (e instanceof ApiError) {
     if (e.status === 401) return 'Invalid username or password'
     if (e.status === 429) {

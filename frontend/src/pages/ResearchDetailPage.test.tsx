@@ -3,8 +3,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { ResearchDetailPage } from './ResearchDetailPage'
 import type { AuthUser } from '../api/authApi'
 
-const admin: AuthUser = { username: 'ben', role: 'ADMIN' }
-const guest: AuthUser = { username: 'guest', role: 'USER' }
+const admin: AuthUser = { username: 'ben', role: 'ADMIN', guest: false }
+const guest: AuthUser = { username: 'guest', role: 'USER', guest: false }
 
 function snapshot(over: Record<string, unknown> = {}) {
   return {

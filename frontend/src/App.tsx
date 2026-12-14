@@ -1,17 +1,66 @@
 import { useEffect, useState } from 'react'
-import { setUnauthorizedHandler } from './api/apiClient'
-import { AuthUser, fetchCurrentUser, logout } from './api/authApi'
+import { ApiError, setUnauthorizedHandler } from './api/apiClient'
+import { AuthUser, fetchCurrentUser, logout, redeemAccessLink } from './api/authApi'
 import { Footer } from './components/Footer'
 import { View } from './navigation'
 import { DatenschutzPage } from './pages/DatenschutzPage'
 import { ImpressumPage } from './pages/ImpressumPage'
-import { LoginPage } from './pages/LoginPage'
+import { LoginPage, loginErrorMessage } from './pages/LoginPage'
 import { PortfolioPage } from './pages/PortfolioPage'
 import { ResearchDetailPage } from './pages/ResearchDetailPage'
 import { ResearchOverviewPage } from './pages/ResearchOverviewPage'
 import { StartPage } from './pages/StartPage'
 
 const SESSION_EXPIRED_NOTE = 'Session expired, please log in again'
+const INVALID_LINK_NOTE = 'This access link is no longer valid.'
+
+// Takes the access code out of the address bar (before any request, so a reload or a second
+// effect run cannot redeem it again) and returns it.
+function takeAccessCode(): string | null {
+  const params = new URLSearchParams(window.location.search)
+  const code = params.get('access')
+  if (!code) return null
+  params.delete('access')
+  const rest = params.toString()
+  window.history.replaceState(
+    null,
+    '',
+    window.location.pathname + (rest ? `?${rest}` : '') + window.location.hash,
+  )
+  return code
+}
+
+interface StartResult {
+  user: AuthUser | null
+  notice?: string
+}
+
+// The startup request (redeem or /me) is shared across a StrictMode double effect: the second
+// run finds no code in the URL any more and must reuse the first run's request instead of
+// racing a fresh /me against the redeem. Cleared once settled, so nothing leaks past startup.
+let pendingStart: Promise<StartResult> | null = null
+
+function startSession(): Promise<StartResult> {
+  const code = takeAccessCode()
+  if (!code && pendingStart) return pendingStart
+  const p: Promise<StartResult> = code
+    ? redeemAccessLink(code).then(
+        (user) => ({ user }),
+        async (e: unknown) => {
+          let notice: string | undefined
+          if (e instanceof ApiError && e.status === 429) notice = loginErrorMessage(e)
+          else if (e instanceof ApiError && e.status === 401) notice = INVALID_LINK_NOTE
+          return { user: await fetchCurrentUser(), notice }
+        },
+      )
+    : fetchCurrentUser().then((user) => ({ user }))
+  pendingStart = p
+  const clear = () => {
+    if (pendingStart === p) pendingStart = null
+  }
+  p.then(clear, clear)
+  return p
+}
 
 function App() {
   const [user, setUser] = useState<AuthUser | null>(null)
@@ -27,9 +76,11 @@ function App() {
       setNotice(SESSION_EXPIRED_NOTE)
     })
     let cancelled = false
-    fetchCurrentUser()
-      .then((u) => {
-        if (!cancelled) setUser(u)
+    startSession()
+      .then(({ user: u, notice: n }) => {
+        if (cancelled) return
+        if (n) setNotice(n)
+        setUser(u)
       })
       .catch(() => {
         if (!cancelled) setUser(null)
@@ -113,7 +164,7 @@ function App() {
               </button>
             </nav>
             <span className="user-chip">
-              {user.username} ({user.role})
+              {user.guest ? 'Guest' : `${user.username} (${user.role})`}
             </span>
             <button onClick={handleLogout}>Log out</button>
           </div>
