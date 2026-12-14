@@ -64,6 +64,8 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/auth/login").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/auth/access-link").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/auth/logout").authenticated()
+                        // Before the GET rule below, which would let a USER read admin data.
+                        .requestMatchers("/api/admin/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.GET, "/api/**").authenticated()
                         // The only write a USER may do: trigger the deep-analysis demo (limited per account).
                         .requestMatchers(HttpMethod.POST, "/api/research/snapshots/*/deep-analysis").authenticated()
