@@ -13,7 +13,8 @@ The project has two purposes:
    CI/CD, security-conscious design, and a practical vehicle for the AWS Developer certification.
 2. **Personal tool** of the operator for stock analysis.
 
-The whole app is login-only. Accounts are handed out personally, there is no self-registration.
+The whole app is login-only. Accounts and personal guest links are handed out by the operator, there is no
+self-registration.
 
 ![Login page with project overview](docs/images/login.png)
 
@@ -91,6 +92,12 @@ today's local research skill.
 
 Every permission is enforced in the backend. A hidden or disabled button in the frontend is only a hint, never the
 protection.
+
+### Guest access links
+
+Visitors do not need a username and password: the operator can create a personal link per guest on an admin page.
+Opening it signs the guest in with exactly the USER view above, read-only. Each link expires after a set time, can be
+revoked on its own, and shows when it was last used. Only a hash of the link's code is stored.
 
 ### Deliberately not included
 
@@ -185,6 +192,9 @@ The login page is public, so the app protects itself without paid services:
 - **Brute-force protection:** login attempts are rate-limited per IP with growing delays, and an account is locked
   temporarily after repeated failures. The answer is the same whether a user exists, is locked or typed a wrong
   password, so neither text nor timing gives anything away.
+- **Guest links** carry a long random code; only its SHA-256 hash is stored. A link can never grant more than the USER
+  role, uses the same session and CSRF setup and rate limit as the password login, and gives the same answer whether
+  it is unknown, expired or revoked.
 - **Least privilege by default:** write endpoints require the ADMIN role unless explicitly opened, so a forgotten
   endpoint is closed, not open. USER views structurally do not contain private fields.
 - **No secrets in the repo, in Terraform state or on the command line.** Only bcrypt and SHA-256 hashes are stored,
@@ -199,6 +209,7 @@ The login page is public, so the app protects itself without paid services:
 | Part | Status |
 |---|---|
 | Login with roles, brute-force protection | ✅ live |
+| Personal guest access links | ✅ live |
 | Portfolio (role-dependent) | ✅ live |
 | Research with 18 criteria, data age, history, groups | ✅ live |
 | Investment thesis | ✅ live |
