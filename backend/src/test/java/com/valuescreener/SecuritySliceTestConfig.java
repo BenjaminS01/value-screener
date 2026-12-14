@@ -11,6 +11,7 @@ import com.valuescreener.security.auth.AccountRegistry;
 import com.valuescreener.security.auth.AccountsProperties;
 import com.valuescreener.security.auth.JsonSecurityErrorHandlers;
 import com.valuescreener.security.auth.SecurityConfig;
+import com.valuescreener.security.auth.SessionLogin;
 import com.valuescreener.security.edge.ClientIpResolver;
 import com.valuescreener.security.machinetoken.MachineTokenSecurityConfig;
 import com.valuescreener.security.throttle.InMemoryLoginAttemptStore;
@@ -24,7 +25,7 @@ import com.valuescreener.security.throttle.LoginThrottleWebConfig;
 @TestConfiguration
 @Import({SecurityConfig.class, MachineTokenSecurityConfig.class, AccountRegistry.class, JsonSecurityErrorHandlers.class,
         LoginAttemptGuard.class, ClientIpResolver.class,
-        LoginThrottleWebConfig.class})
+        LoginThrottleWebConfig.class, SessionLogin.class})
 public class SecuritySliceTestConfig {
 
     /** In-memory throttle state; the guard in the cached context shares it. */
