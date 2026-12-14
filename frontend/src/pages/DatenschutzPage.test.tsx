@@ -23,4 +23,12 @@ describe('DatenschutzPage', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Deutsch' }))
     expect(screen.getByRole('heading', { level: 1, name: 'Datenschutzerklärung' })).toBeInTheDocument()
   })
+
+  it('describes the access link in both languages', () => {
+    render(<DatenschutzPage />)
+    expect(screen.getByText('Zugangslink:')).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: 'English' }))
+    expect(screen.getByText('Access link:')).toBeInTheDocument()
+  })
 })

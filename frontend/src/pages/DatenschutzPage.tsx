@@ -48,8 +48,8 @@ function GermanText() {
       <h2>2. Worum es geht</h2>
       <p>
         Value Screener ist ein privates, nicht-kommerzielles Projekt, eine Web-App zur Aktienrecherche. Die Inhalte sind
-        nur nach einem Login sichtbar. Es gibt keine öffentliche Registrierung: Zugänge vergibt ausschließlich der
-        Verantwortliche.
+        nur nach einem Login sichtbar. Es gibt keine öffentliche Registrierung: Zugänge (Benutzerkonten und
+        persönliche Zugangslinks) vergibt ausschließlich der Verantwortliche.
       </p>
       <p>
         Es gibt kein Tracking, keine Analyse-Werkzeuge, keine Werbung und keinen Newsletter. Die App bindet keine Inhalte
@@ -82,9 +82,10 @@ function GermanText() {
         Bei jedem Aufruf verarbeitet AWS technisch notwendig Ihre IP-Adresse, Datum und Uhrzeit, die angefragte Adresse
         sowie Angaben Ihres Browsers, um die Anfrage auszuliefern und den Dienst technisch abzusichern, etwa gegen
         Überlastungsangriffe. Der Verantwortliche hat keine Zugriffsprotokolle der Seitenaufrufe eingeschaltet, weder
-        bei CloudFront noch bei der Schnittstelle der App (API Gateway). Die App selbst protokolliert nur Login-Versuche
-        (Abschnitt 5) und eigene Fehlermeldungen ohne IP-Adresse; beide Protokolle werden nach 14 Tagen automatisch
-        gelöscht, technisch bedingt mit einer Verzögerung von bis zu etwa 3 Tagen.
+        bei CloudFront noch bei der Schnittstelle der App (API Gateway). Die App selbst protokolliert nur
+        Login-Versuche (auch über Zugangslinks, Abschnitt 5) und eigene Fehlermeldungen ohne IP-Adresse; beide
+        Protokolle werden nach 14 Tagen automatisch gelöscht, technisch bedingt mit einer Verzögerung von bis zu etwa 3
+        Tagen.
       </p>
       <p>Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO, mit dem berechtigten Interesse an der Bereitstellung der App.</p>
 
@@ -96,8 +97,17 @@ function GermanText() {
         wird oder Sie die Löschung per E-Mail verlangen.
       </p>
       <p>
+        <strong>Zugangslink:</strong> Statt mit Benutzername und Passwort kann der Login über einen persönlichen Link
+        erfolgen, den der Verantwortliche vergibt. Gespeichert werden nur ein nicht umkehrbarer Hash des Links, eine
+        Bezeichnung (kein Name einer Person), Erstellungszeitpunkt, Ablaufdatum (höchstens 90 Tage) und der Zeitpunkt
+        der letzten Nutzung. Ein widerrufener Link wird sofort gelöscht, ein abgelaufener automatisch, technisch bedingt
+        mit einer Verzögerung von bis zu etwa 48 Stunden. Bei jeder Nutzung werden die IP-Adresse, der Zeitpunkt und das
+        Ergebnis protokolliert, bei einem gültigen Link zusätzlich dessen Kennung; für dieses Protokoll gilt dasselbe
+        wie für das Login-Protokoll.
+      </p>
+      <p>
         <strong>Bereitstellung:</strong> Sie sind nicht verpflichtet, Daten anzugeben. Ohne Benutzername und Passwort
-        ist jedoch kein Login und damit keine Nutzung der App möglich.
+        bzw. ohne persönlichen Zugangslink ist jedoch kein Login und damit keine Nutzung der App möglich.
       </p>
       <p>
         <strong>Login-Protokoll:</strong> Bei jedem Login-Versuch werden der eingegebene Benutzername, die IP-Adresse,
@@ -114,14 +124,15 @@ function GermanText() {
         einer Sperre wird er nach deren Ende automatisch gelöscht (ebenfalls mit bis zu etwa 48 Stunden Verzögerung).
       </p>
       <p>
-        <strong>Sitzung:</strong> Nach dem Login wird eine Sitzung angelegt (Sitzungskennung, Benutzername, Rolle,
-        Zeitstempel). Sie endet beim Abmelden oder nach 2 Stunden ohne Aktivität. Abgelaufene Sitzungen werden
-        automatisch gelöscht, technisch bedingt mit einer Verzögerung von bis zu etwa 48 Stunden.
+        <strong>Sitzung:</strong> Nach dem Login wird eine Sitzung angelegt (Sitzungskennung, Benutzername bzw. Kennung
+        des Zugangslinks, Rolle, Zeitstempel). Sie endet beim Abmelden oder nach 2 Stunden ohne Aktivität.
+        Abgelaufene Sitzungen werden automatisch gelöscht, technisch bedingt mit einer Verzögerung von bis zu etwa 48
+        Stunden.
       </p>
       <p>
-        <strong>Tageslimit:</strong> Für die Funktion „Tiefenanalyse“ wird pro Konto gezählt, wie oft sie am Tag genutzt
-        wurde. Der Zähler wird nach 2 Tagen gelöscht. Die Tiefenanalyse selbst verarbeitet nur die Kennung des
-        Wertpapiers (ISIN), keine personenbezogenen Daten.
+        <strong>Tageslimit:</strong> Für die Funktion „Tiefenanalyse“ wird pro Konto bzw. Zugangslink gezählt, wie oft
+        sie am Tag genutzt wurde. Der Zähler wird nach 2 Tagen gelöscht. Die Tiefenanalyse selbst verarbeitet nur die
+        Kennung des Wertpapiers (ISIN), keine personenbezogenen Daten.
       </p>
       <p>
         Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO. Das berechtigte Interesse besteht darin, den Zugang bereitzustellen
@@ -267,7 +278,8 @@ function EnglishText() {
       <h2>2. About this app</h2>
       <p>
         Value Screener is a private, non-commercial project, a web app for stock research. Its content is only visible
-        after logging in. There is no public registration: access is granted exclusively by the controller.
+        after logging in. There is no public registration: access (user accounts and personal access links) is granted
+        exclusively by the controller.
       </p>
       <p>
         There is no tracking, no analytics, no advertising and no newsletter. The app does not embed any third-party
@@ -297,8 +309,8 @@ function EnglishText() {
         information about your browser in order to deliver the request and to secure the service technically, for
         example against denial-of-service attacks. The controller has not switched on any access logs of page views,
         neither for CloudFront nor for the app's interface (API Gateway). The app itself logs only login attempts
-        (section 5) and its own error messages without IP addresses; both logs are deleted automatically after 14 days,
-        for technical reasons with a delay of up to about 3 days.
+        (including via access links, section 5) and its own error messages without IP addresses; both logs are deleted
+        automatically after 14 days, for technical reasons with a delay of up to about 3 days.
       </p>
       <p>Legal basis: Art. 6(1)(f) GDPR, based on the legitimate interest in providing the app.</p>
 
@@ -309,8 +321,15 @@ function EnglishText() {
         The controller deletes them as soon as the access is no longer needed or you request deletion by email.
       </p>
       <p>
-        <strong>Provision of data:</strong> You are not obliged to provide any data. Without a username and password,
-        however, you cannot log in and therefore cannot use the app.
+        <strong>Access link:</strong> Instead of a username and password, you can log in with a personal link issued by
+        the controller. Only an irreversible hash of the link, a label (not a person's name), the time of creation, the
+        expiry date (at most 90 days) and the time of last use are stored. A revoked link is deleted at once, an expired
+        one automatically, for technical reasons with a delay of up to about 48 hours. Each use logs the IP address,
+        the time and the result, and for a valid link also its identifier; this log is handled like the login log.
+      </p>
+      <p>
+        <strong>Provision of data:</strong> You are not obliged to provide any data. Without a username and password or
+        a personal access link, however, you cannot log in and therefore cannot use the app.
       </p>
       <p>
         <strong>Login log:</strong> For every login attempt, the entered username, the IP address, the time and the
@@ -326,14 +345,14 @@ function EnglishText() {
         is deleted automatically once the lock has ended (also with a delay of up to about 48 hours).
       </p>
       <p>
-        <strong>Session:</strong> After login, a session is created (session ID, username, role, timestamps). It ends
-        when you log out or after 2 hours of inactivity. Expired sessions are deleted automatically, for technical
-        reasons with a delay of up to about 48 hours.
+        <strong>Session:</strong> After login, a session is created (session ID, username or access link identifier,
+        role, timestamps). It ends when you log out or after 2 hours of inactivity. Expired sessions are deleted
+        automatically, for technical reasons with a delay of up to about 48 hours.
       </p>
       <p>
         <strong>Daily limit:</strong> For the "deep analysis" feature, the number of uses per day is counted per
-        account. The counter is deleted after 2 days. The deep analysis itself processes only the security identifier
-        (ISIN), no personal data.
+        account or access link. The counter is deleted after 2 days. The deep analysis itself processes only the
+        security identifier (ISIN), no personal data.
       </p>
       <p>
         Legal basis: Art. 6(1)(f) GDPR. The legitimate interest is providing access and protecting the app against
