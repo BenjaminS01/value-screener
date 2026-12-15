@@ -4,7 +4,7 @@ import { ResearchOverviewPage } from './ResearchOverviewPage'
 import type { AuthUser } from '../api/authApi'
 import type { SnapshotSummary } from '../api/researchApi'
 
-const user: AuthUser = { username: 'guest', role: 'USER' }
+const user: AuthUser = { username: 'guest', role: 'USER', guest: false }
 
 const snapshots: SnapshotSummary[] = [
   { ticker: 'AAPL', isin: 'US0378331005', companyName: 'Apple Inc.', country: 'US', group: { key: 'tech', name: 'Technologie', source: 'AI' }, lastResearchedAt: '2025-01-01', stale: true },

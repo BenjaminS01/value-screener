@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ApiError, setUnauthorizedHandler } from './apiClient'
-import { fetchCurrentUser, login, logout } from './authApi'
+import { fetchCurrentUser, login, logout, redeemAccessLink } from './authApi'
 
 function clearCookie() {
   document.cookie = 'XSRF-TOKEN=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/'
@@ -87,5 +87,23 @@ describe('authApi', () => {
     vi.stubGlobal('fetch', vi.fn(async () => json(500, { error: 'boom' })))
     const e = await rejection(logout())
     expect(e.status).toBe(500)
+  })
+
+  it('redeemAccessLink posts the code without triggering the handler', async () => {
+    const handler = vi.fn()
+    setUnauthorizedHandler(handler)
+    const fetchMock = vi.fn(async () => json(200, { username: 'Guest', role: 'USER', guest: true }))
+    vi.stubGlobal('fetch', fetchMock)
+    expect(await redeemAccessLink('abc')).toEqual({ username: 'Guest', role: 'USER', guest: true })
+    const [path, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit]
+    expect(path).toBe('/api/auth/access-link')
+    expect(init.method).toBe('POST')
+    expect(init.body).toBe('{"code":"abc"}')
+    const err = await rejection((async () => {
+      fetchMock.mockResolvedValueOnce(json(401, { error: 'Invalid access link' }))
+      return redeemAccessLink('x')
+    })())
+    expect(err.status).toBe(401)
+    expect(handler).not.toHaveBeenCalled()
   })
 })

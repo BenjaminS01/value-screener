@@ -105,7 +105,7 @@ class AuthControllerTest {
         mockMvc.perform(post("/api/auth/login").with(csrf())
                         .contentType("application/json").content(body("admin", "admin-password-123456789")))
                 .andExpect(status().isOk())
-                .andExpect(content().json("{\"username\":\"admin\",\"role\":\"ADMIN\"}", true));
+                .andExpect(content().json("{\"username\":\"admin\",\"role\":\"ADMIN\",\"guest\":false}", true));
     }
 
     @Test
@@ -121,7 +121,7 @@ class AuthControllerTest {
         mockMvc.perform(post("/api/auth/login").with(csrf())
                         .contentType("application/json").content(body(" Alice ", "alice-password-1234")))
                 .andExpect(status().isOk())
-                .andExpect(content().json("{\"username\":\"alice\",\"role\":\"USER\"}", true));
+                .andExpect(content().json("{\"username\":\"alice\",\"role\":\"USER\",\"guest\":false}", true));
     }
 
     @Test
@@ -150,7 +150,7 @@ class AuthControllerTest {
         MockHttpSession session = login("alice", "alice-password-1234");
         mockMvc.perform(get("/api/auth/me").session(session))
                 .andExpect(status().isOk())
-                .andExpect(content().json("{\"username\":\"alice\",\"role\":\"USER\"}", true));
+                .andExpect(content().json("{\"username\":\"alice\",\"role\":\"USER\",\"guest\":false}", true));
     }
 
     @Test

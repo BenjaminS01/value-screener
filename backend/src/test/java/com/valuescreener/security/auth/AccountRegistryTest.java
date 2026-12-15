@@ -44,6 +44,13 @@ class AccountRegistryTest {
     }
 
     @Test
+    void rejectsUsernameWithGuestPrefix() {
+        assertThatThrownBy(() -> new AccountRegistry(props(HASH, List.of(account("Access-Link:x", HASH)))))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("reserved");
+    }
+
+    @Test
     void rejectsDuplicateUsernamesAcrossAdminAndUsers() {
         assertThatThrownBy(() -> new AccountRegistry(props(HASH, List.of(account("Admin", HASH)))))
                 .isInstanceOf(IllegalStateException.class)

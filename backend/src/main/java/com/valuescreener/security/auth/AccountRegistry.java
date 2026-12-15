@@ -1,5 +1,6 @@
 package com.valuescreener.security.auth;
 
+import com.valuescreener.security.accesslink.AccessLinkSessions;
 import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
@@ -45,6 +46,10 @@ public class AccountRegistry {
         String username = normalize(account.username());
         if (RESERVED_USERNAME.equals(username)) {
             throw new IllegalStateException("Username '" + username + "' is reserved");
+        }
+        if (AccessLinkSessions.isGuest(username)) {
+            throw new IllegalStateException("Username '" + username + "' is reserved (prefix "
+                    + AccessLinkSessions.PREFIX + ")");
         }
         if (account.passwordHash() == null || account.passwordHash().isBlank()) {
             throw new IllegalStateException("Account '" + username + "' has no password hash configured");

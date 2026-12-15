@@ -97,7 +97,7 @@ class SessionEndToEndTest extends DynamoTestSupport {
         assertThat(sessions.findById(sessionId(cookie))).isNotNull();
         mockMvc.perform(get("/api/auth/me").cookie(new Cookie("JSESSIONID", cookie)))
                 .andExpect(status().isOk())
-                .andExpect(content().json("{\"username\":\"admin\",\"role\":\"ADMIN\"}", true));
+                .andExpect(content().json("{\"username\":\"admin\",\"role\":\"ADMIN\",\"guest\":false}", true));
 
         // logout deletes the item, the same cookie is rejected afterwards
         Csrf csrf = csrf();

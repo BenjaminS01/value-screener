@@ -1,6 +1,7 @@
 package com.valuescreener.security.auth;
 
 import com.valuescreener.persistence.ConcurrentUpdateException;
+import com.valuescreener.security.accesslink.AccessLinkAuthController;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
@@ -15,7 +16,7 @@ import java.util.Map;
 import com.valuescreener.security.throttle.LoginThrottleInterceptor;
 
 /** Keeps the {"error":"..."} body for malformed requests to the auth endpoints. */
-@RestControllerAdvice(assignableTypes = AuthController.class)
+@RestControllerAdvice(assignableTypes = {AuthController.class, AccessLinkAuthController.class})
 @Order(Ordered.HIGHEST_PRECEDENCE)
 public class AuthExceptionHandler {
 

@@ -20,6 +20,10 @@ public final class LoginAudit {
         LOG.info("login success user={} ip={}", sanitize(username), sanitize(ip));
     }
 
+    public static void accessLinkSuccess(String linkId, String ip) {
+        LOG.info("access link success link={} ip={}", sanitize(linkId), sanitize(ip));
+    }
+
     public static void failure(String username, String ip, String reason) {
         LOG.warn("login failure user={} ip={} reason={}", sanitize(username), sanitize(ip), sanitize(reason));
     }

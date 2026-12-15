@@ -1,5 +1,6 @@
+import { StrictMode } from 'react'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import App from './App'
 import { apiFetch } from './api/apiClient'
 
@@ -16,6 +17,10 @@ vi.mock('./pages/PortfolioPage', async () => {
 })
 vi.mock('./pages/ResearchOverviewPage', () => ({
   ResearchOverviewPage: () => <h1>Research-Seite</h1>,
+}))
+
+vi.mock('./pages/AccessLinksPage', () => ({
+  AccessLinksPage: () => <h1>Access-links-Seite</h1>,
 }))
 
 const USER = { username: 'ben', role: 'ADMIN' }
@@ -60,6 +65,25 @@ describe('App', () => {
     expect(screen.getByRole('button', { name: 'Portfolio' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Research' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Log out' })).toBeInTheDocument()
+  })
+
+  it('shows the "Access links" nav button for ADMIN and opens the page', async () => {
+    stubFetch({ 'GET /api/auth/me': () => res(200, USER) })
+    render(<App />)
+    fireEvent.click(await screen.findByRole('button', { name: 'Access links' }))
+    expect(await screen.findByRole('heading', { name: 'Access-links-Seite' })).toBeInTheDocument()
+  })
+
+  it('hides the "Access links" nav button for USER and guest', async () => {
+    stubFetch({ 'GET /api/auth/me': () => res(200, { username: 'u', role: 'USER', guest: false }) })
+    const { unmount } = render(<App />)
+    await screen.findByRole('button', { name: 'Portfolio' })
+    expect(screen.queryByRole('button', { name: 'Access links' })).not.toBeInTheDocument()
+    unmount()
+    stubFetch({ 'GET /api/auth/me': () => res(200, { username: 'Guest', role: 'USER', guest: true }) })
+    render(<App />)
+    await screen.findByRole('button', { name: 'Portfolio' })
+    expect(screen.queryByRole('button', { name: 'Access links' })).not.toBeInTheDocument()
   })
 
   it('logout returns to the login page', async () => {
@@ -110,6 +134,130 @@ describe('App', () => {
     expect(screen.getByText('Session expired, please log in again')).toBeInTheDocument()
     await waitFor(() => {
       expect(fetchMock.mock.calls.filter(([p]) => p === '/api/auth/me')).toHaveLength(1)
+    })
+  })
+
+  describe('access link', () => {
+    const GUEST = { username: 'Guest', role: 'USER', guest: true }
+    afterEach(() => {
+      window.history.replaceState(null, '', '/')
+      vi.restoreAllMocks()
+    })
+
+    it('redeems ?access= code, removes it from the URL first, shows "Guest"', async () => {
+      window.history.replaceState(null, '', '/?access=abc&x=1#h')
+      const order: string[] = []
+      const replaceSpy = vi.spyOn(window.history, 'replaceState').mockImplementation((_s, _t, url) => {
+        order.push(`replace ${String(url)}`)
+      })
+      const fetchMock = stubFetch({
+        'POST /api/auth/access-link': () => {
+          order.push('redeem')
+          return res(200, GUEST)
+        },
+      })
+      render(<App />)
+      expect(await screen.findByText('Guest')).toBeInTheDocument()
+      expect(screen.queryByText(/\(USER\)/)).not.toBeInTheDocument()
+      expect(replaceSpy).toHaveBeenCalledWith(null, '', '/?x=1#h')
+      expect(order).toEqual(['replace /?x=1#h', 'redeem'])
+      const [, init] = fetchMock.mock.calls[0] as unknown as [string, { body: string }]
+      expect(init.body).toBe('{"code":"abc"}')
+    })
+
+    it('invalid code shows login with the invalid-link note', async () => {
+      window.history.replaceState(null, '', '/?access=bad')
+      stubFetch({
+        'POST /api/auth/access-link': () => res(401, { error: 'Invalid access link' }),
+        'GET /api/auth/me': () => res(401, { error: 'Authentication required' }),
+      })
+      render(<App />)
+      expect(await screen.findByRole('heading', { name: 'Log in' })).toBeInTheDocument()
+      expect(screen.getByText('This access link is no longer valid.')).toBeInTheDocument()
+    })
+
+    it('a redeem failing with 500 shows the generic note', async () => {
+      window.history.replaceState(null, '', '/?access=abc')
+      stubFetch({
+        'POST /api/auth/access-link': () => res(500, { error: 'boom' }),
+        'GET /api/auth/me': () => res(401, { error: 'Authentication required' }),
+      })
+      render(<App />)
+      expect(await screen.findByRole('heading', { name: 'Log in' })).toBeInTheDocument()
+      expect(screen.getByText('Could not open the access link. Please open the link again.')).toBeInTheDocument()
+    })
+
+    it('a 401 on a later call as guest shows the open-your-link note', async () => {
+      stubFetch({
+        'GET /api/auth/me': () => res(200, GUEST),
+        'GET /api/some-page-call': () => res(401, { error: 'Authentication required' }),
+      })
+      render(<App />)
+      fireEvent.click(await screen.findByRole('button', { name: 'Portfolio' }))
+      expect(await screen.findByRole('heading', { name: 'Log in' })).toBeInTheDocument()
+      expect(
+        screen.getByText('Session expired, please open your access link again.'),
+      ).toBeInTheDocument()
+    })
+
+    it('429 on redeem shows the too-many-attempts text', async () => {
+      window.history.replaceState(null, '', '/?access=abc')
+      stubFetch({
+        'POST /api/auth/access-link': () => ({
+          ...res(429, { error: 'Too many' }),
+          headers: new Headers({ 'Retry-After': '120' }),
+        }),
+        'GET /api/auth/me': () => res(401, { error: 'Authentication required' }),
+      })
+      render(<App />)
+      expect(
+        await screen.findByText('Too many login attempts, please try again in 2 minutes'),
+      ).toBeInTheDocument()
+    })
+
+    it('admin opening a link stays admin', async () => {
+      window.history.replaceState(null, '', '/?access=abc')
+      stubFetch({
+        'POST /api/auth/access-link': () => res(200, { username: 'admin', role: 'ADMIN', guest: false }),
+      })
+      render(<App />)
+      expect(await screen.findByText('admin (ADMIN)')).toBeInTheDocument()
+    })
+
+    it('StrictMode: redeems exactly once and shows Guest', async () => {
+      window.history.replaceState(null, '', '/?access=abc')
+      const fetchMock = stubFetch({ 'POST /api/auth/access-link': () => res(200, GUEST) })
+      render(
+        <StrictMode>
+          <App />
+        </StrictMode>,
+      )
+      expect(await screen.findByText('Guest')).toBeInTheDocument()
+      expect(fetchMock.mock.calls.map((c) => `${(c[1] as { method?: string })?.method ?? 'GET'} ${c[0]}`)).toEqual([
+        'POST /api/auth/access-link',
+      ])
+    })
+
+    it('StrictMode: invalid code still shows the note', async () => {
+      window.history.replaceState(null, '', '/?access=bad')
+      const fetchMock = stubFetch({
+        'POST /api/auth/access-link': () => res(401, { error: 'Invalid access link' }),
+        'GET /api/auth/me': () => res(401, { error: 'Authentication required' }),
+      })
+      render(
+        <StrictMode>
+          <App />
+        </StrictMode>,
+      )
+      expect(await screen.findByText('This access link is no longer valid.')).toBeInTheDocument()
+      expect(fetchMock.mock.calls.filter((c) => c[0] === '/api/auth/access-link')).toHaveLength(1)
+    })
+
+    it('no access param: no redeem call', async () => {
+      const fetchMock = stubFetch({ 'GET /api/auth/me': () => res(200, USER) })
+      render(<App />)
+      await screen.findByText('ben (ADMIN)')
+      expect(fetchMock.mock.calls.map((c) => c[0])).toEqual(['/api/auth/me'])
     })
   })
 })

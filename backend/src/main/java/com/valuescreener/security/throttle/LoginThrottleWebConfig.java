@@ -20,6 +20,6 @@ public class LoginThrottleWebConfig implements WebMvcConfigurer {
     @Override
     public void addInterceptors(InterceptorRegistry registry) {
         registry.addInterceptor(new LoginThrottleInterceptor(guard, ipResolver))
-                .addPathPatterns("/api/auth/login");
+                .addPathPatterns("/api/auth/login", "/api/auth/access-link");
     }
 }

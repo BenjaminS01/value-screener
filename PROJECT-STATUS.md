@@ -1,6 +1,40 @@
 # Projektstatus: Value Screener
 
-Letztes Update: 2026-11-27
+Letztes Update: 2026-12-14
+
+## Guest access links (2026-12-14, branch `feature/access-links`, PR open)
+
+Spec `docs/superpowers/specs/2026-12-13-access-links-design.md`, plan `docs/superpowers/plans/2026-12-14-access-links.md`.
+Before this: `v3.3.0` (showcase polish) and `v3.4.0` (privacy policy German + English, Impressum) are live.
+
+- **Link login:** `/?access=<code>` logs a guest in without username and password. The frontend removes the code from
+  the address bar first, then posts it once to `POST /api/auth/access-link`; the backend checks the SHA-256 hash,
+  expiry and revocation and creates a normal session (same `SessionLogin` setup as the password login: new session
+  id, new CSRF token). Role is always USER (fixed in code); an admin who opens a link keeps the admin session. Unknown,
+  expired and revoked codes get the same 401. The login IP throttle and `LoginAudit` (link id + IP, never the code or
+  label) apply. Header shows "Guest"; the daily deep-analysis limit counts per link.
+- **Admin page "Access links"** (ADMIN only, backend `/api/admin/**` → ADMIN incl. GET): label (organisation or
+  purpose, no person's name) + validity 1-90 days (default 30) → link shown once to copy; list with label, valid
+  until, last used, "Revoke".
+- **Storage:** same DynamoDB table, pk `ACCESSLINK`, sk = code hash, `ttl` = valid until. Revoke deletes at once.
+  No AWS/Terraform change. SSM usernames starting with `access-link:` are rejected at startup.
+- **Privacy policy:** new paragraph "Zugangslink" / "Access link" plus adjusted sections 2, 4 and 5 (both languages,
+  approved by the user).
+- **Known limit (accepted):** revoking a link does not end sessions already opened with it (they end after 2 h idle).
+- Reviews: one per task plus a whole-branch review ("ready to merge"), one fix wave (guest notes for failed redeem
+  and expired session, auth error handling for the link endpoint). Tests: backend 587, frontend 200, all green.
+- **Deferred minors:** empty `?access=` stays in the URL; no own test for 503 on the link endpoint (same path is
+  tested for `/login`); admin API: literal `null` body → 500, malformed JSON → Spring's default 400; 429 note says
+  "login attempts"; admin page: no copy confirmation, stale load error, no in-flight guard on "Revoke", a just
+  created link stays visible after revoking it, small a11y gaps, missing failure-path tests;
+  `security.auth` ↔ `security.accesslink` package cycle (harmless).
+- **Next:** user pushes and opens the PR; after merge a `v3.5.0` tag deploys. Then check live: create a link, open it
+  in a private window ("Guest", USER view), revoke it, open it again (note "no longer valid").
+
+**Deutsche Kurzfassung:** Gäste können jetzt über einen persönlichen Link ohne Benutzername und Passwort hinein und
+sehen genau die USER-Ansicht. Du erstellst die Links auf der neuen Admin-Seite (Bezeichnung + Gültigkeit), siehst,
+wann sie zuletzt benutzt wurden, und kannst sie widerrufen. Gespeichert wird nur ein Hash des Codes. Die
+Datenschutzerklärung ist in beiden Sprachen ergänzt. Nach dem Merge deployt ein `v3.5.0`-Tag.
 
 ## Showcase polish (2026-11-27, branch `feature/showcase-polish`, PR open)
 

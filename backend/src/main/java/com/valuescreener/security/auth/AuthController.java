@@ -11,19 +11,11 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.AuthenticationException;
-import org.springframework.security.core.GrantedAuthority;
-import org.springframework.security.core.context.SecurityContext;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.security.web.authentication.session.ChangeSessionIdAuthenticationStrategy;
-import org.springframework.security.web.authentication.session.CompositeSessionAuthenticationStrategy;
-import org.springframework.security.web.authentication.session.SessionAuthenticationStrategy;
 import org.springframework.security.web.authentication.logout.CompositeLogoutHandler;
 import org.springframework.security.web.authentication.logout.LogoutHandler;
 import org.springframework.security.web.authentication.logout.SecurityContextLogoutHandler;
-import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
-import org.springframework.security.web.csrf.CsrfAuthenticationStrategy;
 import org.springframework.security.web.csrf.CsrfLogoutHandler;
 import org.springframework.security.web.csrf.CsrfToken;
 import org.springframework.security.web.csrf.CsrfTokenRepository;
@@ -34,7 +26,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.io.IOException;
-import java.util.List;
 import com.valuescreener.security.edge.ClientIpResolver;
 import com.valuescreener.security.throttle.LoginAttemptGuard;
 
@@ -43,9 +34,7 @@ import com.valuescreener.security.throttle.LoginAttemptGuard;
 public class AuthController {
 
     private final AuthenticationManager authenticationManager;
-    private final SessionAuthenticationStrategy sessionStrategy;
-    private final HttpSessionSecurityContextRepository securityContextRepository =
-            new HttpSessionSecurityContextRepository();
+    private final SessionLogin sessionLogin;
     private final CsrfTokenRepository csrfTokenRepository;
     private final LogoutHandler logoutHandler;
     private final LoginAttemptGuard guard;
@@ -57,7 +46,9 @@ public class AuthController {
                           CsrfTokenRepository csrfTokenRepository,
                           LoginAttemptGuard guard,
                           ClientIpResolver ipResolver,
-                          AccountRegistry accountRegistry) {
+                          AccountRegistry accountRegistry,
+                          SessionLogin sessionLogin) {
+        this.sessionLogin = sessionLogin;
         this.guard = guard;
         this.ipResolver = ipResolver;
         this.accountRegistry = accountRegistry;
@@ -66,9 +57,6 @@ public class AuthController {
         provider.setPasswordEncoder(passwordEncoder);
         this.authenticationManager = new ProviderManager(provider);
         this.csrfTokenRepository = csrfTokenRepository;
-        this.sessionStrategy = new CompositeSessionAuthenticationStrategy(List.of(
-                new ChangeSessionIdAuthenticationStrategy(),
-                new CsrfAuthenticationStrategy(csrfTokenRepository)));
         this.logoutHandler = new CompositeLogoutHandler(
                 new SecurityContextLogoutHandler(), new CsrfLogoutHandler(csrfTokenRepository));
     }
@@ -112,15 +100,8 @@ public class AuthController {
         }
         guard.recordSuccess(username);
         LoginAudit.success(username, ip);
-        sessionStrategy.onAuthentication(authentication, request, response);
-        SecurityContext context = SecurityContextHolder.createEmptyContext();
-        context.setAuthentication(authentication);
-        SecurityContextHolder.setContext(context);
-        securityContextRepository.saveContext(context, request, response);
-        // CsrfAuthenticationStrategy only clears the old token; issue the new one right away so the SPA
-        // does not need an extra round trip before its first write.
-        csrfTokenRepository.saveToken(csrfTokenRepository.generateToken(request), request, response);
-        return ResponseEntity.ok(toView(authentication));
+        sessionLogin.establish(authentication, request, response);
+        return ResponseEntity.ok(AuthUserView.of(authentication));
     }
 
     private static ResponseEntity<?> invalidCredentials() {
@@ -137,16 +118,6 @@ public class AuthController {
 
     @GetMapping("/me")
     public AuthUserView me(Authentication authentication) {
-        return toView(authentication);
-    }
-
-    private static AuthUserView toView(Authentication authentication) {
-        Role role = authentication.getAuthorities().stream()
-                .map(GrantedAuthority::getAuthority)
-                .filter(a -> a.startsWith("ROLE_"))
-                .map(a -> Role.valueOf(a.substring("ROLE_".length())))
-                .findFirst()
-                .orElseThrow();
-        return new AuthUserView(authentication.getName(), role);
+        return AuthUserView.of(authentication);
     }
 }
