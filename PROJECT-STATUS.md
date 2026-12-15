@@ -30,7 +30,7 @@ Before this: `v3.3.0` (showcase polish) and `v3.4.0` (privacy policy German + En
   `security.auth` ↔ `security.accesslink` package cycle (harmless).
 - **Live** with `v3.5.0` (deploy green). Live check by the user passed: create a link, open it in a private window
   ("Guest", USER view), revoke it, open it again (note "no longer valid").
-- **Next:** user picks from the backlog (see `docs/superpowers/plans/2026-12-14-access-links-done-handoff.md`).
+- **Next:** own domain instead of the CloudFront address, see `docs/superpowers/plans/2026-12-15-custom-domain-handoff.md`.
 
 **Deutsche Kurzfassung:** Gäste können jetzt über einen persönlichen Link ohne Benutzername und Passwort hinein und
 sehen genau die USER-Ansicht. Du erstellst die Links auf der neuen Admin-Seite (Bezeichnung + Gültigkeit), siehst,
