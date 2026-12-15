@@ -4,14 +4,11 @@ For a new Claude session. This file replaces `2026-12-13-access-links-handoff.md
 
 ## Where we stand
 
-- Guest access links are built on branch `feature/access-links` (7 commits: design, 5 tasks, one fix wave), every
-  task reviewed, whole-branch review "ready to merge". Details: `PROJECT-STATUS.md` (top section), spec
-  `docs/superpowers/specs/2026-12-13-access-links-design.md`, plan `docs/superpowers/plans/2026-12-14-access-links.md`.
-- The user pushes and opens the PR. After merge: deploy with tag `v3.5.0`. No AWS/Terraform change needed.
-- Live check after deploy (user): as admin open "Access links", create a link (label = organisation or purpose,
-  never a person's name), open it in a private window → header "Guest", USER view, deep-analysis button works;
-  "Last used" is set; revoke it → opening the link again shows "This access link is no longer valid."; the normal
-  password login still works.
+- Guest access links are **live** since 2026-12-15 (PR #13, tag `v3.5.0`, deploy green, live check by the user
+  passed). Details: `PROJECT-STATUS.md` (top section), spec `docs/superpowers/specs/2026-12-13-access-links-design.md`,
+  plan `docs/superpowers/plans/2026-12-14-access-links.md`.
+- Use: as admin open "Access links", create a link per guest (label = organisation or purpose, never a person's
+  name), send it; revoke it when no longer needed.
 
 ## Next (backlog, user picks)
 
@@ -33,6 +30,4 @@ reviewed task).
 
 ## Deutsche Kurzfassung
 
-Die Zugangslinks für Gäste sind fertig und geprüft. Du pushst und öffnest den PR, nach dem Merge deployt `v3.5.0`.
-Danach einmal live testen: Link erstellen, im privaten Fenster öffnen, widerrufen, erneut öffnen. Dann wählst du aus
-dem Backlog.
+Die Zugangslinks für Gäste sind seit `v3.5.0` live und von dir getestet. Als Nächstes wählst du aus dem Backlog.

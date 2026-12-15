@@ -1,8 +1,8 @@
 # Projektstatus: Value Screener
 
-Letztes Update: 2026-12-14
+Letztes Update: 2026-12-15
 
-## Guest access links (2026-12-14, branch `feature/access-links`, PR open)
+## Guest access links, live (2026-12-15, PR #13, tag `v3.5.0`)
 
 Spec `docs/superpowers/specs/2026-12-13-access-links-design.md`, plan `docs/superpowers/plans/2026-12-14-access-links.md`.
 Before this: `v3.3.0` (showcase polish) and `v3.4.0` (privacy policy German + English, Impressum) are live.
@@ -28,13 +28,14 @@ Before this: `v3.3.0` (showcase polish) and `v3.4.0` (privacy policy German + En
   "login attempts"; admin page: no copy confirmation, stale load error, no in-flight guard on "Revoke", a just
   created link stays visible after revoking it, small a11y gaps, missing failure-path tests;
   `security.auth` ↔ `security.accesslink` package cycle (harmless).
-- **Next:** user pushes and opens the PR; after merge a `v3.5.0` tag deploys. Then check live: create a link, open it
-  in a private window ("Guest", USER view), revoke it, open it again (note "no longer valid").
+- **Live** with `v3.5.0` (deploy green). Live check by the user passed: create a link, open it in a private window
+  ("Guest", USER view), revoke it, open it again (note "no longer valid").
+- **Next:** user picks from the backlog (see `docs/superpowers/plans/2026-12-14-access-links-done-handoff.md`).
 
 **Deutsche Kurzfassung:** Gäste können jetzt über einen persönlichen Link ohne Benutzername und Passwort hinein und
 sehen genau die USER-Ansicht. Du erstellst die Links auf der neuen Admin-Seite (Bezeichnung + Gültigkeit), siehst,
 wann sie zuletzt benutzt wurden, und kannst sie widerrufen. Gespeichert wird nur ein Hash des Codes. Die
-Datenschutzerklärung ist in beiden Sprachen ergänzt. Nach dem Merge deployt ein `v3.5.0`-Tag.
+Datenschutzerklärung ist in beiden Sprachen ergänzt. Seit `v3.5.0` live und von dir getestet.
 
 ## Showcase polish (2026-11-27, branch `feature/showcase-polish`, PR open)
 
