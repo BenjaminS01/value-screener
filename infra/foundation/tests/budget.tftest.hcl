@@ -9,6 +9,7 @@ mock_provider "aws" {
 
 variables {
   alert_email = "alerts@example.com"
+  domain_name = "example.com"
 }
 
 run "deny_policy_blocks_costly_actions" {

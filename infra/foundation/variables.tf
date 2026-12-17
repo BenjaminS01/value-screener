@@ -20,3 +20,16 @@ variable "github_repository" {
     error_message = "github_repository must look like owner@ownerId/name@repoId."
   }
 }
+
+variable "domain_name" {
+  description = "Apex domain (e.g. example.com). Set in terraform.tfvars (gitignored), never in the repo."
+  type        = string
+
+  validation {
+    condition = (
+      can(regex("^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$", var.domain_name))
+      && !startswith(var.domain_name, "www.")
+    )
+    error_message = "domain_name must be a lowercase apex domain like example.com (no trailing dot, no www.)."
+  }
+}

@@ -17,3 +17,8 @@ output "backend_role_arn" {
   description = "ARN of the backend Lambda role; part 3 uses it for the Lambda function."
   value       = aws_iam_role.backend.arn
 }
+
+output "name_servers" {
+  description = "Enter these four at the registrar."
+  value       = aws_route53_zone.main.name_servers
+}

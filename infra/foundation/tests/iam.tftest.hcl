@@ -9,6 +9,7 @@ mock_provider "aws" {
 
 variables {
   alert_email = "alerts@example.com"
+  domain_name = "example.com"
 }
 
 run "github_oidc_provider_trusts_only_sts_audience" {
