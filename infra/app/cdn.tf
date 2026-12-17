@@ -68,6 +68,7 @@ resource "aws_cloudfront_distribution" "main" {
   http_version        = "http2and3"
   price_class         = "PriceClass_100"
   default_root_object = "index.html"
+  aliases             = [local.app_domain]
 
   origin {
     origin_id                = "frontend"
@@ -123,7 +124,11 @@ resource "aws_cloudfront_distribution" "main" {
     }
   }
 
+  # The certificate comes from the validation resource: CloudFront never sees one that is not issued yet.
   viewer_certificate {
-    cloudfront_default_certificate = true
+    cloudfront_default_certificate = false
+    acm_certificate_arn            = aws_acm_certificate_validation.app.certificate_arn
+    ssl_support_method             = "sni-only"
+    minimum_protocol_version       = "TLSv1.2_2021"
   }
 }

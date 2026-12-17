@@ -38,7 +38,13 @@ mock_provider "aws" {
 
 mock_provider "random" {}
 
+# CloudFront only accepts certificates from us-east-1 (aliased provider).
+mock_provider "aws" {
+  alias = "us_east_1"
+}
+
 variables {
+  domain_name    = "example.com"
   admin_username = "admin-test"
 }
 
