@@ -63,7 +63,8 @@ Terraform owns configuration; CI owns code (Lambda code and alias version are `i
 The zone lives in `foundation` (long-lived: its four name servers are entered once at the registrar, a destroy is
 blocked). `app` finds the zone by name, issues the certificate for exactly `value-screener.<domain>` (no wildcard)
 and attaches it to CloudFront. CAA on the apex allows only Amazon to issue. The old `*.cloudfront.net` address stays
-reachable. Costs: zone about 0.50 USD/month, certificate free. Setup and account move:
+reachable with CloudFront's default certificate, so the TLS minimum `TLSv1.2_2021` applies only to
+`value-screener.<domain>` there (`TLSv1` on the old address). Costs: zone about 0.50 USD/month, certificate free. Setup and account move:
 [`custom-domain-runbook.md`](custom-domain-runbook.md).
 
 ## Deliberately not used

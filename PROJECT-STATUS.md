@@ -10,7 +10,8 @@ Spec `docs/superpowers/specs/2026-12-15-custom-domain-design.md`, plan `docs/sup
   wildcard issuance), output `name_servers`. To be applied with the Admin role.
 - **`infra/app`:** ACM certificate in `us-east-1` for `value-screener.<domain>` only (DNS validation), CloudFront alias,
   `sni-only` / `TLSv1.2_2021`, alias A/AAAA records, outputs `app_url` and `cloudfront_domain` (old address stays).
-- **Backlog "viewer TLS minimum":** implemented, live after the rollout (not applied yet).
+- **Backlog "viewer TLS minimum":** implemented, live after the rollout (not applied yet). It applies only to
+  `value-screener.<domain>`; the old `*.cloudfront.net` address keeps CloudFront's default (`TLSv1`).
 - **Privacy policy:** checked, no change needed. DNS stays at AWS (already named as processor in section 3); the
   registrar gets no visitor data.
 - **Runbook:** `docs/aws/custom-domain-runbook.md` (first setup, new AWS account). Costs: zone about 0.50 USD/month.
