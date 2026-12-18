@@ -1,6 +1,21 @@
 # Projektstatus: Value Screener
 
-Letztes Update: 2026-12-15
+Letztes Update: 2026-12-18
+
+## Own domain, implemented (2026-12-18, branch `feature/custom-domain`, not yet applied)
+
+Spec `docs/superpowers/specs/2026-12-15-custom-domain-design.md`, plan `docs/superpowers/plans/2026-12-17-custom-domain.md`.
+
+- **`infra/foundation`:** Route 53 hosted zone for `<domain>` (`prevent_destroy`), CAA on the apex (Amazon only, no
+  wildcard issuance), output `name_servers`. To be applied with the Admin role.
+- **`infra/app`:** ACM certificate in `us-east-1` for `value-screener.<domain>` only (DNS validation), CloudFront alias,
+  `sni-only` / `TLSv1.2_2021`, alias A/AAAA records, outputs `app_url` and `cloudfront_domain` (old address stays).
+- **Backlog "viewer TLS minimum":** implemented, live after the rollout (not applied yet). It applies only to
+  `value-screener.<domain>`; the old `*.cloudfront.net` address keeps CloudFront's default (`TLSv1`).
+- **Privacy policy:** checked, no change needed. DNS stays at AWS (already named as processor in section 3); the
+  registrar gets no visitor data.
+- **Runbook:** `docs/aws/custom-domain-runbook.md` (first setup, new AWS account). Costs: zone about 0.50 USD/month.
+- **Next:** rollout by the user (buy domain, foundation apply, name servers at the registrar, app apply, live check).
 
 ## Guest access links, live (2026-12-15, PR #13, tag `v3.5.0`)
 

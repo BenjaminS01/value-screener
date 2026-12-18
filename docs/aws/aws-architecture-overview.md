@@ -8,7 +8,7 @@ Region: `eu-central-1`.
 
 ```
                                   Browser
-                                     │ HTTPS (default *.cloudfront.net certificate)
+                                     │ HTTPS (own ACM certificate for value-screener.<domain>)
                                      ▼
           ┌──────────────── CloudFront (PriceClass_100) ────────────────┐
           │ default  → S3 value-screener-frontend-<account> (OAC, SPA)  │
@@ -39,9 +39,9 @@ Region: `eu-central-1`.
 | Stack | State | Holds |
 |---|---|---|
 | `bootstrap` | local | state bucket `value-screener-tfstate-<account>` |
-| `foundation` | S3 | artifact bucket, GitHub OIDC provider, deploy role (trust: `v*` tags, subject with owner/repo ids), empty backend role, budget 5 USD with alerts and automatic deny action |
+| `foundation` | S3 | artifact bucket, GitHub OIDC provider, deploy role (trust: `v*` tags, subject with owner/repo ids), empty backend role, budget 5 USD with alerts and automatic deny action, Route 53 zone for `<domain>` (`prevent_destroy`) with CAA record |
 | `data` | S3 | DynamoDB table (`prevent_destroy`), SSM secrets with write-only placeholders |
-| `app` | S3 | both Lambdas + aliases + log groups (14 days), HTTP API, frontend bucket, CloudFront, origin secret, role policies |
+| `app` | S3 | both Lambdas + aliases + log groups (14 days), HTTP API, frontend bucket, CloudFront (alias `value-screener.<domain>`, `sni-only`, `TLSv1.2_2021`), ACM certificate in `us-east-1` (DNS validation), alias A/AAAA records, origin secret, role policies |
 
 `app` finds `data` and `foundation` resources by fixed names (data sources), never through another stack's state.
 Terraform owns configuration; CI owns code (Lambda code and alias version are `ignore_changes`). A config change
@@ -58,7 +58,15 @@ Terraform owns configuration; CI owns code (Lambda code and alias version are `i
 - **Research data:** researched only locally (sandbox); reviewed snapshots go live with `scripts/push-research.sh`
   (sync token, `POST /api/research/sync/snapshots`). The ingest endpoint does not exist in AWS.
 
+## Own domain
+
+The zone lives in `foundation` (long-lived: its four name servers are entered once at the registrar, a destroy is
+blocked). `app` finds the zone by name, issues the certificate for exactly `value-screener.<domain>` (no wildcard)
+and attaches it to CloudFront. CAA on the apex allows only Amazon to issue. The old `*.cloudfront.net` address stays
+reachable with CloudFront's default certificate, so the TLS minimum `TLSv1.2_2021` applies only to
+`value-screener.<domain>` there (`TLSv1` on the old address). Costs: zone about 0.50 USD/month, certificate free. Setup and account move:
+[`custom-domain-runbook.md`](custom-domain-runbook.md).
+
 ## Deliberately not used
 
-WAF, GuardDuty, AWS Config, own domain / ACM certificate (viewer TLS minimum stays `TLSv1` with the default
-certificate), access logs. Backlog: CloudFront flat-rate Free plan with WAF (eligibility unclear).
+WAF, GuardDuty, AWS Config, access logs. Backlog: CloudFront flat-rate Free plan with WAF (eligibility unclear).

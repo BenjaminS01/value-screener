@@ -155,6 +155,8 @@ Why this shape:
   Lambdas cost only per call. A small monthly budget with alerts and an automatic deny action is the safety net.
 - **One origin for everything.** CloudFront serves the frontend and `/api/*`, so there is no CORS. The API cannot
   be called directly, only through CloudFront.
+- **Own domain.** The app answers at `value-screener.<domain>` with its own ACM certificate (TLS 1.2 or higher). The
+  DNS zone is managed by Terraform; setup steps are in [`docs/aws/custom-domain-runbook.md`](docs/aws/custom-domain-runbook.md).
 - **Data is separate from the app.** Table and secrets live in their own Terraform stack. Tearing down the app
   stack deletes no data.
 - **Cold starts are acceptable:** SnapStart keeps the Spring Boot Lambda start short, at no extra cost.
@@ -164,9 +166,9 @@ Why this shape:
 | Terraform stack | Holds |
 |---|---|
 | `infra/bootstrap` | state bucket |
-| `infra/foundation` | artifact bucket, GitHub OIDC, deploy role, budget with deny action |
+| `infra/foundation` | artifact bucket, GitHub OIDC, deploy role, budget with deny action, DNS zone for `<domain>` |
 | `infra/data` | DynamoDB table (protected against deletion), SSM secrets |
-| `infra/app` | both Lambdas, HTTP API, frontend bucket, CloudFront |
+| `infra/app` | both Lambdas, HTTP API, frontend bucket, CloudFront, ACM certificate and DNS records for `value-screener.<domain>` |
 
 More detail: [`docs/aws/aws-architecture-overview.md`](docs/aws/aws-architecture-overview.md).
 

@@ -8,8 +8,13 @@ output "frontend_bucket_name" {
   value       = aws_s3_bucket.frontend.bucket
 }
 
+output "app_url" {
+  description = "Public address of the app on the own domain."
+  value       = "https://${local.app_domain}"
+}
+
 output "cloudfront_domain" {
-  description = "Public address of the app: https://<this>."
+  description = "Old CloudFront address (https://<this>); still reachable next to the own domain."
   value       = aws_cloudfront_distribution.main.domain_name
 }
 
