@@ -30,8 +30,9 @@ date. It **does not trade and does not recommend**: it describes, people decide.
 - **Infrastructure as code and cost control.** Four Terraform stacks, data separated from the app, and a monthly
   budget with an automatic deny action as the safety net. See [`infra/`](infra/) and
   [`budget.tf`](infra/foundation/budget.tf).
-- **Quality.** Test-driven development. Backend, frontend and Lambda tests run on every push. See
-  [`ci.yml`](.github/workflows/ci.yml).
+- **Quality.** Test-driven development. Backend, frontend and Lambda tests run on every push, and so do the
+  Terraform tests, with mock providers and no cloud credentials. See [`ci.yml`](.github/workflows/ci.yml) and
+  [`infra/app/tests/`](infra/app/tests/).
 - **A traceable process.** Every feature starts as a written design and a step-by-step plan, then test-first
   implementation and review. See [`specs/`](docs/superpowers/specs/), [`plans/`](docs/superpowers/plans/) and
   [`PROJECT-STATUS.md`](PROJECT-STATUS.md).
@@ -87,7 +88,7 @@ flowchart TB
 | Deep-analysis Lambda | Java 21, Quarkus |
 | Frontend | React 18, TypeScript, Vite, Vitest + Testing Library |
 | Infrastructure | Terraform, AWS Lambda, API Gateway, DynamoDB, S3, CloudFront, SSM, IAM/OIDC, Budgets |
-| CI/CD | GitHub Actions (tests on every push, deploy on version tag) |
+| CI/CD | GitHub Actions (application and Terraform tests on every push, deploy on version tag) |
 | Research | Claude Code skill in a Docker sandbox |
 
 ---
