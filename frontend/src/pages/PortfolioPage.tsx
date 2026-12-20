@@ -85,9 +85,11 @@ export function PortfolioPage({ user, navigate }: PortfolioPageProps) {
                     onChanged={handleChanged}
                   />
                 ) : (
-                  <tr key={position.isin}>
+                  // The whole row opens the detail; the button keeps keyboard access and has no own onClick,
+                  // its click bubbles to the row, so it fires once.
+                  <tr key={position.isin} className="row-link" onClick={() => openPosition(position.isin)}>
                     <td>
-                      <button type="button" className="btn-link" onClick={() => openPosition(position.isin)}>
+                      <button type="button" className="btn-link">
                         {position.companyName}
                       </button>
                     </td>

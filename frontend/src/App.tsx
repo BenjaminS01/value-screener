@@ -144,7 +144,7 @@ function App() {
   } else if (view.name === 'researchDetail') {
     content = <ResearchDetailPage user={user} isin={view.isin} navigate={setView} />
   } else {
-    content = <StartPage />
+    content = <StartPage navigate={setView} />
   }
 
   return (

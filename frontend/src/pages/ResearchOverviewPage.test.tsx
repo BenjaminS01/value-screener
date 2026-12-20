@@ -87,4 +87,12 @@ describe('ResearchOverviewPage', () => {
     fireEvent.click((await screen.findByText('SAP SE')).closest('button')!)
     expect(navigate).toHaveBeenCalledWith({ name: 'researchDetail', isin: 'DE0007164600' })
   })
+
+  it('each row shows a chevron hidden from screen readers', async () => {
+    render(<ResearchOverviewPage user={user} navigate={vi.fn()} />)
+    const row = (await screen.findByText('SAP SE')).closest('button')!
+    const chevron = row.querySelector('.stock-row__chevron')
+    expect(chevron).toHaveTextContent('›')
+    expect(chevron).toHaveAttribute('aria-hidden', 'true')
+  })
 })

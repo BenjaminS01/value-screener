@@ -100,6 +100,33 @@ describe('PortfolioPage', () => {
     await waitFor(() => expect(navigate).toHaveBeenCalledWith({ name: 'researchDetail', isin: 'US0378331005' }))
   })
 
+  it('click on another cell of a guest row navigates once', async () => {
+    mockBackend(userRows)
+    const navigate = vi.fn()
+    render(<PortfolioPage user={user} navigate={navigate} />)
+    fireEvent.click(await screen.findByText('AAPL'))
+    await waitFor(() => expect(navigate).toHaveBeenCalledWith({ name: 'researchDetail', isin: 'US0378331005' }))
+    expect(navigate).toHaveBeenCalledTimes(1)
+  })
+
+  it('click on the name button navigates once', async () => {
+    mockBackend(userRows)
+    const navigate = vi.fn()
+    render(<PortfolioPage user={user} navigate={navigate} />)
+    fireEvent.click(await screen.findByRole('button', { name: 'Apple Inc.' }))
+    await waitFor(() => expect(navigate).toHaveBeenCalled())
+    expect(navigate).toHaveBeenCalledTimes(1)
+  })
+
+  it('click on another cell of an unresearched row shows the note', async () => {
+    mockBackend(userRows)
+    const navigate = vi.fn()
+    render(<PortfolioPage user={user} navigate={navigate} />)
+    fireEvent.click(await screen.findByText('MSFT'))
+    expect(await screen.findByText('Not researched yet')).toBeInTheDocument()
+    expect(navigate).not.toHaveBeenCalled()
+  })
+
   it('click on an unresearched position shows a note and does not navigate', async () => {
     mockBackend(userRows)
     const navigate = vi.fn()

@@ -279,7 +279,10 @@ td.num {
   font-variant-numeric: tabular-nums;
 }
 tbody tr:hover {
-  background: #f9fafb;
+  background: var(--accent-soft);
+}
+.row-link {
+  cursor: pointer;
 }
 td form {
   display: flex;
@@ -354,7 +357,7 @@ td .btn-link {
 }
 .stock-row {
   display: grid;
-  grid-template-columns: minmax(10rem, 2fr) 5rem 9rem minmax(6rem, 1fr) auto;
+  grid-template-columns: minmax(10rem, 2fr) 5rem 9rem minmax(6rem, 1fr) auto auto;
   gap: 0.25rem 1rem;
   align-items: center;
   width: 100%;
@@ -364,9 +367,17 @@ td .btn-link {
   background: none;
   padding: 0.65rem 0.25rem;
 }
-.stock-row:hover:not(:disabled) {
-  background: #f9fafb;
+/* Clear hover on desktop, short feedback on tap (phones have no hover). */
+.stock-row:hover:not(:disabled),
+.stock-row:active:not(:disabled) {
+  background: var(--accent-soft);
   color: var(--text);
+}
+/* Chevron: shows that the row opens the detail, also without a mouse. */
+.stock-row__chevron {
+  color: var(--muted);
+  font-size: 1.25rem;
+  line-height: 1;
 }
 .stock-row__name {
   font-weight: 600;
@@ -381,7 +392,11 @@ td .btn-link {
 }
 @media (max-width: 800px) {
   .stock-row {
-    grid-template-columns: 1fr auto;
+    grid-template-columns: 1fr auto auto;
+  }
+  .stock-row__chevron {
+    grid-row: 1;
+    grid-column: 3;
   }
   .stock-row__isin,
   .stock-row__meta {
@@ -501,6 +516,19 @@ td .btn-link {
 }
 .overview__tiles .card {
   margin-bottom: 0;
+}
+.card--link {
+  cursor: pointer;
+}
+/* Button in a tile heading: looks like the plain heading, stays focusable for the keyboard. */
+.tile-link,
+.tile-link:hover:not(:disabled) {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
 }
 .overview__tiles h2 {
   font-size: 1.05rem;

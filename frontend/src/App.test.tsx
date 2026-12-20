@@ -1,5 +1,5 @@
 import { StrictMode } from 'react'
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import App from './App'
 import { apiFetch } from './api/apiClient'
@@ -62,8 +62,8 @@ describe('App', () => {
     render(<App />)
     expect(await screen.findByRole('heading', { level: 1, name: 'Value Screener' })).toBeInTheDocument()
     expect(screen.getByText('ben (ADMIN)')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Portfolio' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Research' })).toBeInTheDocument()
+    expect(within(screen.getByRole('banner')).getByRole('button', { name: 'Portfolio' })).toBeInTheDocument()
+    expect(within(screen.getByRole('banner')).getByRole('button', { name: 'Research' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Log out' })).toBeInTheDocument()
   })
 
@@ -77,12 +77,12 @@ describe('App', () => {
   it('hides the "Access links" nav button for USER and guest', async () => {
     stubFetch({ 'GET /api/auth/me': () => res(200, { username: 'u', role: 'USER', guest: false }) })
     const { unmount } = render(<App />)
-    await screen.findByRole('button', { name: 'Portfolio' })
+    await within(await screen.findByRole('banner')).findByRole('button', { name: 'Portfolio' })
     expect(screen.queryByRole('button', { name: 'Access links' })).not.toBeInTheDocument()
     unmount()
     stubFetch({ 'GET /api/auth/me': () => res(200, { username: 'Guest', role: 'USER', guest: true }) })
     render(<App />)
-    await screen.findByRole('button', { name: 'Portfolio' })
+    await within(await screen.findByRole('banner')).findByRole('button', { name: 'Portfolio' })
     expect(screen.queryByRole('button', { name: 'Access links' })).not.toBeInTheDocument()
   })
 
@@ -129,7 +129,7 @@ describe('App', () => {
       'GET /api/some-page-call': () => res(401, { error: 'Authentication required' }),
     })
     render(<App />)
-    fireEvent.click(await screen.findByRole('button', { name: 'Portfolio' }))
+    fireEvent.click(await within(await screen.findByRole('banner')).findByRole('button', { name: 'Portfolio' }))
     expect(await screen.findByRole('heading', { name: 'Log in' })).toBeInTheDocument()
     expect(screen.getByText('Session expired, please log in again')).toBeInTheDocument()
     await waitFor(() => {
@@ -193,7 +193,7 @@ describe('App', () => {
         'GET /api/some-page-call': () => res(401, { error: 'Authentication required' }),
       })
       render(<App />)
-      fireEvent.click(await screen.findByRole('button', { name: 'Portfolio' }))
+      fireEvent.click(await within(await screen.findByRole('banner')).findByRole('button', { name: 'Portfolio' }))
       expect(await screen.findByRole('heading', { name: 'Log in' })).toBeInTheDocument()
       expect(
         screen.getByText('Session expired, please open your access link again.'),

@@ -101,6 +101,9 @@ export function ResearchOverviewPage({ navigate }: Props) {
                       </>
                     )}
                   </span>
+                  <span className="stock-row__chevron" aria-hidden="true">
+                    ›
+                  </span>
                 </button>
               </li>
             ))}
