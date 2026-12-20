@@ -46,19 +46,7 @@ date. It **does not trade and does not recommend**: it describes, people decide.
 
 Serverless on AWS (`eu-central-1`), built entirely with Terraform:
 
-```mermaid
-flowchart TB
-    U["Browser"] -->|HTTPS| CF["CloudFront<br/>security headers, strict CSP"]
-    CF -->|"static files"| S3["S3<br/>React app"]
-    CF -->|"/api/*"| GW["API Gateway<br/>HTTP API, throttled"]
-    GW --> BE["Lambda: backend<br/>Spring Boot, Java 21, SnapStart"]
-    BE --> DB[("DynamoDB<br/>one table")]
-    BE --> SSM["SSM Parameter Store<br/>password hashes, secrets"]
-    BE -->|"AWS SDK"| DA["Lambda: deep-analysis demo<br/>Quarkus"]
-    GH["GitHub Actions"] -.->|"tag v*: test, build, deploy<br/>(OIDC, no stored keys)"| BE
-    GH -.-> DA
-    GH -.-> S3
-```
+![Architecture: container view with trust boundaries](docs/images/architecture.svg)
 
 ### Architecture decisions
 
@@ -70,7 +58,7 @@ flowchart TB
 | Lambda SnapStart for Spring Boot | Provisioned concurrency, or a lighter framework | Short cold starts at no extra cost, while keeping Spring Boot. |
 | Deploy only via version tag and a `live` alias | Deploys by hand | Every deploy runs all tests and is reproducible. If a step fails, `live` stays on the old version. |
 | Terraform owns configuration, CI owns code | CI also runs Terraform | Clear ownership: infrastructure changes are deliberate and made by a human, code ships often. The security side is under [Security decisions](#security-decisions). |
-| Deep analysis is a placeholder for now. An AI skill (Claude Code) researches locally and results are pushed live after review | Deep analysis fetches research data itself via an AI API | Test runs via the API were expensive, partly because of the safeguards the results need (bounded web search, citation checks). Running the AI research locally keeps the app's running costs near zero while it is small. The review-and-push step would not scale to a large app, so the in-app deep analysis stays the target (see roadmap and [AI cost control](docs/learning/10-real-world-ai-cost-control.md)). |
+| Deep analysis is a placeholder for now. An AI research skill runs locally and results are pushed live after review | Deep analysis fetches research data itself via an AI API | Test runs via the API were expensive, partly because of the safeguards the results need (bounded web search, citation checks). Running the AI research locally keeps the app's running costs near zero while it is small. The review-and-push step would not scale to a large app, so the in-app deep analysis stays the target (see roadmap and [AI cost control](docs/learning/10-real-world-ai-cost-control.md)). |
 | Own domain with ACM certificate, DNS zone in Terraform | CloudFront default address | Stable address, TLS 1.2 or higher. Setup in the [runbook](docs/aws/custom-domain-runbook.md). |
 
 | Terraform stack | Holds |
@@ -173,13 +161,13 @@ but test runs were expensive, partly because of the necessary safeguards. Until 
 runs **locally**, never in AWS, and the app pays nothing for AI API calls. The review-and-push step would not scale to
 a large app.
 
-An AI assistant (a Claude Code skill) searches the web inside an isolated Docker sandbox and fills the 18 criteria
+An AI assistant searches the web inside an isolated Docker sandbox and fills the 18 criteria
 with sources. The operator reviews the result, and only then a script on the operator's machine pushes the reviewed
 snapshot to the live system.
 
 ```mermaid
 flowchart LR
-    A["AI research skill<br/>(Claude Code in a Docker sandbox)"] -->|"ingest token,<br/>local only"| B["Local backend"]
+    A["AI research skill<br/>(AI assistant in a Docker sandbox)"] -->|"ingest token,<br/>local only"| B["Local backend"]
     B --> C{"Operator reviews<br/>and assigns a group"}
     C -->|"push script,<br/>separate sync token"| D["Live backend on AWS"]
 ```

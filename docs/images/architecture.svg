@@ -1,0 +1,141 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1210 775" width="1210" height="775" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <title>Value Screener architecture: container view with trust boundaries</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#1f5c8c"/>
+    </marker>
+    <marker id="arrow-ops" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#52606d"/>
+    </marker>
+    <style>
+      .box { fill: #ffffff; stroke: #1f5c8c; stroke-width: 1.5; }
+      .store { fill: #eaf1f7; stroke: #1f5c8c; stroke-width: 1.5; }
+      .title { font-size: 15px; font-weight: 700; fill: #1f2933; text-anchor: middle; }
+      .sub { font-size: 12px; fill: #52606d; text-anchor: middle; }
+      .boundary { fill: none; stroke: #b5452f; stroke-width: 1.5; stroke-dasharray: 7 5; }
+      .blabel { font-size: 12px; font-weight: 700; fill: #b5452f; }
+      .run { stroke: #1f5c8c; stroke-width: 1.6; fill: none; marker-end: url(#arrow); }
+      .ops { stroke: #52606d; stroke-width: 1.6; fill: none; stroke-dasharray: 6 4; marker-end: url(#arrow-ops); }
+      .alabel { font-size: 12px; fill: #1f2933; }
+      .heading { font-size: 18px; font-weight: 700; fill: #1f2933; }
+    </style>
+  </defs>
+
+  <rect x="0" y="0" width="1210" height="775" fill="#f7f9fb"/>
+  <text class="heading" x="30" y="38">Value Screener: container view with trust boundaries</text>
+
+  <!-- Trust boundaries -->
+  <rect class="boundary" x="230" y="60" width="955" height="410" rx="10"/>
+  <text class="blabel" x="246" y="80">AWS eu-central-1, built entirely with Terraform</text>
+
+  <rect class="boundary" x="30" y="540" width="490" height="170" rx="10"/>
+  <text class="blabel" x="46" y="560">Dev machine, no cloud credentials</text>
+
+  <rect class="boundary" x="560" y="540" width="300" height="170" rx="10"/>
+  <text class="blabel" x="576" y="560">GitHub Actions</text>
+
+  <rect class="boundary" x="890" y="540" width="295" height="170" rx="10"/>
+  <text class="blabel" x="906" y="560">Ops environment, human with MFA</text>
+
+  <!-- Browser -->
+  <rect class="box" x="30" y="265" width="160" height="80" rx="8"/>
+  <text class="title" x="110" y="296">Browser</text>
+  <text class="sub" x="110" y="318">visitor or operator</text>
+
+  <!-- AWS containers -->
+  <rect class="store" x="260" y="100" width="190" height="80" rx="8"/>
+  <text class="title" x="355" y="131">S3</text>
+  <text class="sub" x="355" y="153">React app, static files</text>
+
+  <rect class="box" x="260" y="260" width="190" height="90" rx="8"/>
+  <text class="title" x="355" y="290">CloudFront</text>
+  <text class="sub" x="355" y="311">TLS, security headers,</text>
+  <text class="sub" x="355" y="327">strict CSP</text>
+
+  <rect class="box" x="500" y="260" width="170" height="90" rx="8"/>
+  <text class="title" x="585" y="295">API Gateway</text>
+  <text class="sub" x="585" y="317">HTTP API, throttled</text>
+
+  <rect class="box" x="720" y="250" width="200" height="110" rx="8"/>
+  <text class="title" x="820" y="286">Backend Lambda</text>
+  <text class="sub" x="820" y="308">Spring Boot, Java 21</text>
+  <text class="sub" x="820" y="324">SnapStart</text>
+  <text class="sub" x="820" y="340">alias live</text>
+
+  <rect class="store" x="965" y="95" width="200" height="80" rx="8"/>
+  <text class="title" x="1065" y="126">DynamoDB</text>
+  <text class="sub" x="1065" y="148">one table, protected</text>
+
+  <rect class="store" x="965" y="215" width="200" height="80" rx="8"/>
+  <text class="title" x="1065" y="246">SSM Parameter Store</text>
+  <text class="sub" x="1065" y="268">hashes and secrets</text>
+
+  <rect class="box" x="965" y="340" width="200" height="95" rx="8"/>
+  <text class="title" x="1065" y="371">Deep-analysis Lambda</text>
+  <text class="sub" x="1065" y="393">Quarkus, placeholder</text>
+  <text class="sub" x="1065" y="409">called via AWS SDK</text>
+
+  <!-- Runtime arrows -->
+  <line class="run" x1="190" y1="305" x2="257" y2="305"/>
+  <text class="alabel" x="224" y="296" text-anchor="middle">HTTPS</text>
+
+  <line class="run" x1="355" y1="260" x2="355" y2="183"/>
+  <text class="alabel" x="365" y="225">static files</text>
+
+  <line class="run" x1="450" y1="305" x2="497" y2="305"/>
+  <text class="alabel" x="474" y="296" text-anchor="middle">/api/*</text>
+
+  <line class="run" x1="670" y1="305" x2="717" y2="305"/>
+
+  <line class="run" x1="920" y1="275" x2="962" y2="140"/>
+  <line class="run" x1="920" y1="292" x2="962" y2="258"/>
+  <line class="run" x1="920" y1="340" x2="962" y2="385"/>
+
+  <!-- Dev machine -->
+  <rect class="box" x="50" y="590" width="200" height="95" rx="8"/>
+  <text class="title" x="150" y="620">AI research skill</text>
+  <text class="sub" x="150" y="642">AI assistant in a Docker</text>
+  <text class="sub" x="150" y="658">sandbox, read-only repo</text>
+
+  <rect class="box" x="300" y="590" width="200" height="95" rx="8"/>
+  <text class="title" x="400" y="620">Local backend</text>
+  <text class="sub" x="400" y="642">the only place with the</text>
+  <text class="sub" x="400" y="658">ingest endpoint</text>
+
+  <line class="ops" x1="250" y1="637" x2="297" y2="637"/>
+  <text class="alabel" x="274" y="628" text-anchor="middle">ingest</text>
+  <text class="alabel" x="274" y="653" text-anchor="middle">token</text>
+
+  <line class="ops" x1="400" y1="590" x2="400" y2="353"/>
+  <text class="alabel" x="410" y="495">push reviewed snapshot</text>
+  <text class="alabel" x="410" y="511">with sync token</text>
+
+  <!-- GitHub Actions -->
+  <rect class="box" x="580" y="590" width="260" height="95" rx="8"/>
+  <text class="title" x="710" y="620">CI/CD pipeline</text>
+  <text class="sub" x="710" y="642">tests on every push</text>
+  <text class="sub" x="710" y="658">deploys code on tag v*</text>
+
+  <line class="ops" x1="800" y1="590" x2="800" y2="363"/>
+  <text class="alabel" x="810" y="495">deploys code via OIDC</text>
+  <text class="alabel" x="810" y="511">no infrastructure rights</text>
+
+  <!-- Ops environment -->
+  <rect class="box" x="910" y="590" width="255" height="95" rx="8"/>
+  <text class="title" x="1037" y="620">Terraform</text>
+  <text class="sub" x="1037" y="642">applied by a human</text>
+  <text class="sub" x="1037" y="658">MFA, short-lived session</text>
+
+  <line class="ops" x1="1037" y1="590" x2="1037" y2="473"/>
+  <text class="alabel" x="1047" y="525">terraform apply</text>
+
+  <!-- Legend -->
+  <line x1="30" y1="745" x2="70" y2="745" stroke="#1f5c8c" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <text class="alabel" x="80" y="749">runtime request</text>
+  <line x1="210" y1="745" x2="250" y2="745" stroke="#52606d" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#arrow-ops)"/>
+  <text class="alabel" x="260" y="749">deploy, operations and data push</text>
+  <rect x="470" y="737" width="34" height="16" rx="3" fill="none" stroke="#b5452f" stroke-width="1.5" stroke-dasharray="7 5"/>
+  <text class="alabel" x="514" y="749">trust boundary</text>
+  <rect x="640" y="737" width="34" height="16" rx="3" fill="#eaf1f7" stroke="#1f5c8c" stroke-width="1.5"/>
+  <text class="alabel" x="684" y="749">data store</text>
+</svg>
